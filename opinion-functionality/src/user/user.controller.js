@@ -152,3 +152,10 @@ export const deactivateUser = async (req, res) => {
         });
     }
 };
+
+export const deleteUser = async (req, res) => {
+    return res.status(403).json({
+        success: false,
+        message: "La eliminación de usuarios no está permitida en el sistema"
+    });
+};
