@@ -1,7 +1,6 @@
 import { hash, verify } from "argon2"
 import { generateJWT } from "../helpers/generate-jwt.js"
 import User from "../user/user.model.js"
-import { generateJWT } from "../helpers/generate_jwt.js";
 
 export const register = async (req, res) => {
     try {

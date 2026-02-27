@@ -1,46 +1,42 @@
-import {Router} from "express"
-import {createPost,updatePost} from "../post/post.controller.js"
-import {addCategory,categoryVAlidator } from "../middleware/category-validator.js"
+import { Router } from "express";
+import { createPost, getPosts, getPostById, updatePost, deletePost } from "./post.controller.js";
+import { validateJWT } from "../middleware/validate-jwt.js";
+import { body, param } from "express-validator";
+import { handleErrors } from "../middleware/handle-erros.js";
 
 const router = Router();
-// Add Category
-router.post(
-    "/add",
-    addCategory,
-    createPost
 
-)
+const postValidator = [
+    body("titulo").notEmpty().withMessage("El título es requerido"),
+    body("categoria").notEmpty().withMessage("La categoría es requerida").isMongoId().withMessage("ID de categoría inválido"),
+    body("contenido").notEmpty().withMessage("El contenido es requerido"),
+    handleErrors
+];
 
-// Category update 
-router.put(
-    "/Update", 
-    categoryVAlidator,
-    addCategory,
-    updatePost
-)
+// Crear post (autenticado)
+router.post("/", validateJWT, postValidator, createPost);
 
-//List category
-router.get(
-    "/List",
-    categoryVAlidator,
-    addCategory,
-    listCategory
-)
+// Listar posts (público)
+router.get("/", getPosts);
 
-//Validate category by id
-router.get(
-  "/:id",
-  [
-    param("id")
-      .isMongoId()
-      .withMessage("El id no es un ObjectId válido"),
-    handleValidation,
-  ],
-  getCategoryById
-);
+// Obtener post por ID (público)
+router.get("/:id", [
+    param("id").isMongoId().withMessage("ID inválido"),
+    handleErrors
+], getPostById);
 
+// Editar post (solo autor)
+router.put("/:id", validateJWT, [
+    param("id").isMongoId().withMessage("ID inválido"),
+    body("titulo").optional().notEmpty().withMessage("El título no puede estar vacío"),
+    body("contenido").optional().notEmpty().withMessage("El contenido no puede estar vacío"),
+    handleErrors
+], updatePost);
 
+// Eliminar post (solo autor)
+router.delete("/:id", validateJWT, [
+    param("id").isMongoId().withMessage("ID inválido"),
+    handleErrors
+], deletePost);
 
-
-// Delete update
 export default router;

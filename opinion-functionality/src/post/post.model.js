@@ -1,31 +1,28 @@
-import  mongoose, { Schema, model } from  "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 const postSchema = Schema({
-    categoria:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Category"
+    titulo: {
+        type: String,
+        required: true,
     },
- user:{
-    type: mongoose.Schema.Types.ObjectId,
-    ref:"User"
+    categoria: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Category",
+        required: true,
     },
-  titulo: {
-    type: String,
-    required: true,
-  },
-  contenido: {
-    type: String,
-    required: true,
-  },
-  fechaCreacion: {
-    type: Date,
-    default: Date.now,
-  },
-
-  comentarios: [{
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'Comment' 
-  }],
-});
+    contenido: {
+        type: String,
+        required: true,
+    },
+    autor: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+    },
+    fechaCreacion: {
+        type: Date,
+        default: Date.now,
+    },
+}, { timestamps: true });
 
 export default model("Post", postSchema);

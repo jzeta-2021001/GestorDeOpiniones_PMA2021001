@@ -1,6 +1,7 @@
 import { body } from "express-validator";
 import { emailExists, usernameExists } from "../helpers/db_validator.js";
-import { handleErrors } from "./handle_errors.js";
+import { handleErrors } from "./handle-erros.js";
+
 
 export const registerValidator = [
     body("name").notEmpty().withMessage("El nombre es requerido"),
