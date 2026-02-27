@@ -1,46 +1,34 @@
-import {Router} from "express"
-import {createCategory,updateCategory} from "../category/category.controller.js"
-import {addCategory,categoryVAlidator } from "../middleware/category-validator.js"
+import { Router } from "express"
+import { createCategory, getCategories, updateCategory, deleteCategory } from "./category.controller.js"
+import { validateJWT } from "../middleware/validate-jwt.js"
+import { hasRoles } from "../middleware/validate-roles.js"
+import { body, param } from "express-validator"
+import { handleErrors } from "../middleware/handle-erros.js"
 
 const router = Router();
-// Add Category
-router.post(
-    "/add",
-    addCategory,
-    createCategory
 
-)
+const categoryValidator = [
+    body("titulo").notEmpty().withMessage("El título es requerido"),
+    body("contenido").notEmpty().withMessage("El contenido es requerido"),
+    handleErrors
+];
 
-// Category update 
-router.put(
-    "/Update", 
-    categoryVAlidator,
-    addCategory,
-    updateCategory
-)
+// Listar categorías (público)
+router.get("/", getCategories);
 
-//List category
-router.get(
-    "/List",
-    categoryVAlidator,
-    addCategory,
-    listCategory
-)
+// Crear categoría (solo admin)
+router.post("/", validateJWT, hasRoles("ADMIN_ROLE"), categoryValidator, createCategory);
 
-//Validate category by id
-router.get(
-  "/:id",
-  [
-    param("id")
-      .isMongoId()
-      .withMessage("El id no es un ObjectId válido"),
-    handleValidation,
-  ],
-  getCategoryById
-);
+// Actualizar categoría (solo admin)
+router.put("/:id", validateJWT, hasRoles("ADMIN_ROLE"), [
+    param("id").isMongoId().withMessage("ID inválido"),
+    handleErrors
+], updateCategory);
 
+// Desactivar categoría (solo admin)
+router.delete("/:id", validateJWT, hasRoles("ADMIN_ROLE"), [
+    param("id").isMongoId().withMessage("ID inválido"),
+    handleErrors
+], deleteCategory);
 
-
-
-// Delete update
 export default router;

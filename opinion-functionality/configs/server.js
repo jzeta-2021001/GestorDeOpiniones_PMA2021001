@@ -5,12 +5,12 @@ import cors from "cors"
 import helmet from "helmet"
 import morgan from "morgan"
 import { dbConnection } from "./mongo.js"
-//import apiLimiter from "../src/middlewere/rate_limit_validator.js"
+import apiLimiter from "../src/middleware/rate_limit_validator.js"
 import authRoutes from "../src/auth/auth.routes.js"
 import userRoutes from "../src/user/user.routes.js"
-//import categoryRoutes from "../src/category/category.routes.js"
-//import postRoutes from "../src/Post/post.routes.js"
-//import commentRoutes from "../src/comment/comment.routes.js"
+import categoryRoutes from "../src/category/category.routes.js"
+import postRoutes from "../src/post/post.routes.js"
+import commentRoutes from "../src/comment/comment.routes.js"
 import { globalErrorHandler } from "../src/middleware/handle-erros.js"
 import createAdmin from "../src/auth/auth.controller.js"
 
@@ -29,6 +29,7 @@ const routes = (app) => {
     app.use("/GestorOpiniones/v1/category", categoryRoutes)
     app.use("/GestorOpiniones/v1/post", postRoutes)
     app.use("/GestorOpiniones/v1/comment", commentRoutes)
+
     // Middleware global de errores (siempre al final)
     app.use(globalErrorHandler)
 }
@@ -42,10 +43,10 @@ const conectarDB = async () => {
     }
 }
 
-export const initServer = () => {
+export const initServer = async() => {
     const app = express()
     try {
-        createAdmin()
+        await createAdmin()
         middlewares(app)
         conectarDB()
         routes(app)
